@@ -1,0 +1,872 @@
+<title>오수배관 700 이동</title>
+
+<style>
+  :root {
+    --ground: #F1F1EC;
+    --surface: #FFFFFF;
+    --surface-2: #E9EAE3;
+    --ink: #15181A;
+    --ink-2: #4A5150;
+    --ink-3: #7C837F;
+    --rule: #D5D6CD;
+    --rule-2: #C2C4B8;
+    --accent: #1D5B4C;
+    --accent-soft: #DDE8E2;
+    --warn: #B8442A;
+    --warn-soft: #F4E2DC;
+    --caution: #96690A;
+    --caution-soft: #F3EAD2;
+    --hatch: #C9CBC0;
+
+    --sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
+            "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+            "Liberation Mono", "Apple SD Gothic Neo", "Malgun Gothic", monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground: #131614;
+      --surface: #1B1F1D;
+      --surface-2: #242926;
+      --ink: #E7E9E3;
+      --ink-2: #A8B0AB;
+      --ink-3: #7B837D;
+      --rule: #2E3431;
+      --rule-2: #3C433F;
+      --accent: #4FBF9E;
+      --accent-soft: #1B3630;
+      --warn: #E8795A;
+      --warn-soft: #3A241E;
+      --caution: #E0B44E;
+      --caution-soft: #3A3117;
+      --hatch: #363C38;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --ground: #131614;
+    --surface: #1B1F1D;
+    --surface-2: #242926;
+    --ink: #E7E9E3;
+    --ink-2: #A8B0AB;
+    --ink-3: #7B837D;
+    --rule: #2E3431;
+    --rule-2: #3C433F;
+    --accent: #4FBF9E;
+    --accent-soft: #1B3630;
+    --warn: #E8795A;
+    --warn-soft: #3A241E;
+    --caution: #E0B44E;
+    --caution-soft: #3A3117;
+    --hatch: #363C38;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.72;
+    -webkit-text-size-adjust: 100%;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+
+  .sheet {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 0 20px 96px;
+  }
+
+  /* ---------- masthead ---------- */
+
+  .masthead {
+    padding: 52px 0 28px;
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .sheet-no {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    margin-bottom: 22px;
+  }
+
+  h1 {
+    font-size: clamp(30px, 7.2vw, 46px);
+    line-height: 1.16;
+    letter-spacing: -.03em;
+    font-weight: 800;
+    margin: 0 0 14px;
+    text-wrap: balance;
+  }
+
+  .standfirst {
+    font-size: 16px;
+    color: var(--ink-2);
+    margin: 0;
+    max-width: 60ch;
+  }
+
+  /* ---------- verdict strip ---------- */
+
+  .verdict {
+    display: grid;
+    gap: 1px;
+    background: var(--rule);
+    border: 1px solid var(--rule);
+    margin: 34px 0 8px;
+  }
+  @media (min-width: 700px) { .verdict { grid-template-columns: repeat(3, 1fr); } }
+
+  .verdict > div {
+    background: var(--surface);
+    padding: 20px 20px 22px;
+  }
+  .verdict b {
+    display: block;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .1em;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+  .verdict p { margin: 0; font-size: 15px; line-height: 1.62; }
+  .verdict em { font-style: normal; font-weight: 700; }
+
+  /* ---------- sections ---------- */
+
+  section { padding-top: 52px; }
+
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin: 0 0 8px;
+  }
+
+  h2 {
+    font-size: clamp(21px, 4.6vw, 27px);
+    line-height: 1.28;
+    letter-spacing: -.02em;
+    font-weight: 800;
+    margin: 0 0 6px;
+    text-wrap: balance;
+  }
+
+  .lede {
+    color: var(--ink-2);
+    margin: 0 0 22px;
+    max-width: 62ch;
+    font-size: 15px;
+  }
+
+  h3 {
+    font-size: 16px;
+    font-weight: 750;
+    letter-spacing: -.01em;
+    margin: 30px 0 8px;
+  }
+
+  p { margin: 0 0 14px; max-width: 66ch; }
+
+  a { color: var(--accent); }
+
+  /* ---------- lists ---------- */
+
+  ul.plain {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  ul.plain > li {
+    position: relative;
+    padding-left: 18px;
+    max-width: 66ch;
+  }
+  ul.plain > li::before {
+    content: "";
+    position: absolute;
+    left: 0; top: .68em;
+    width: 7px; height: 1px;
+    background: var(--rule-2);
+  }
+
+  code, .n {
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+  }
+  code {
+    font-size: .88em;
+    background: var(--surface-2);
+    padding: 1px 5px;
+    border-radius: 2px;
+  }
+
+  strong { font-weight: 750; }
+
+  /* ---------- callouts ---------- */
+
+  .note {
+    border-left: 3px solid var(--rule-2);
+    background: var(--surface);
+    padding: 16px 18px;
+    margin: 20px 0;
+  }
+  .note.stop { border-left-color: var(--warn); background: var(--warn-soft); }
+  .note.care { border-left-color: var(--caution); background: var(--caution-soft); }
+  .note.key  { border-left-color: var(--accent); background: var(--accent-soft); }
+  .note > :last-child { margin-bottom: 0; }
+  .note .tag {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .12em;
+    display: block;
+    margin-bottom: 6px;
+  }
+  .note.stop .tag { color: var(--warn); }
+  .note.care .tag { color: var(--caution); }
+  .note.key  .tag { color: var(--accent); }
+
+  /* ---------- tables ---------- */
+
+  .scroller {
+    overflow-x: auto;
+    margin: 18px 0 22px;
+    border: 1px solid var(--rule);
+    background: var(--surface);
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 520px;
+    font-size: 14px;
+  }
+  th, td {
+    text-align: left;
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: top;
+    line-height: 1.55;
+  }
+  thead th {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--rule-2);
+    white-space: nowrap;
+  }
+  tbody tr:last-child td { border-bottom: 0; }
+  td.num { font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tr.total td { font-weight: 750; background: var(--surface-2); }
+  .yes { color: var(--accent); font-weight: 700; }
+  .no  { color: var(--warn); font-weight: 700; }
+
+  /* ---------- steps ---------- */
+
+  ol.steps {
+    list-style: none;
+    counter-reset: s;
+    padding: 0;
+    margin: 18px 0 8px;
+    border-top: 1px solid var(--rule);
+  }
+  ol.steps > li {
+    counter-increment: s;
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    gap: 0 14px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  ol.steps > li::before {
+    content: counter(s, decimal-leading-zero);
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink-3);
+    padding-top: 4px;
+    letter-spacing: .04em;
+  }
+  ol.steps > li > b {
+    grid-column: 2;
+    display: block;
+    font-weight: 750;
+  }
+  ol.steps > li > span {
+    grid-column: 2;
+    display: block;
+    color: var(--ink-2);
+    font-size: 14.5px;
+    margin-top: 2px;
+  }
+  ol.steps li.hold::before { color: var(--warn); }
+  ol.steps li.hold b::after {
+    content: "HOLD POINT";
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: .1em;
+    color: var(--warn);
+    border: 1px solid var(--warn);
+    padding: 1px 5px;
+    margin-left: 8px;
+    vertical-align: 2px;
+    white-space: nowrap;
+  }
+
+  /* ---------- figure ---------- */
+
+  figure {
+    margin: 24px 0;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    padding: 18px 16px 14px;
+  }
+  figure .scroller { border: 0; margin: 0; background: none; }
+  figure svg { display: block; width: 100%; min-width: 480px; height: auto; }
+  figure svg text { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  figcaption {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--ink-3);
+    letter-spacing: .02em;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--rule);
+    line-height: 1.6;
+  }
+
+  /* ---------- copy block ---------- */
+
+  .copy-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  button.copy {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: .06em;
+    color: var(--surface);
+    background: var(--accent);
+    border: 0;
+    padding: 9px 16px;
+    cursor: pointer;
+    border-radius: 2px;
+  }
+  button.copy:hover { filter: brightness(1.08); }
+  button.copy:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  pre.kakao {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    padding: 18px;
+    margin: 0;
+    font-family: var(--sans);
+    font-size: 14.5px;
+    line-height: 1.75;
+    white-space: pre-wrap;
+    max-height: 420px;
+    overflow-y: auto;
+  }
+
+  footer {
+    margin-top: 64px;
+    padding-top: 20px;
+    border-top: 2px solid var(--ink);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .06em;
+    color: var(--ink-3);
+    line-height: 1.9;
+  }
+</style>
+
+<div class="sheet">
+
+  <header class="masthead">
+    <div class="sheet-no">
+      <span>PLUMBING / 오수배관</span>
+      <span>이동거리 700mm</span>
+      <span>공동주택 화장실</span>
+    </div>
+    <h1>화장실 오수배관<br>700mm 이동 실무</h1>
+    <p class="standfirst">
+      변기 배관을 700 옮기는 일은 배관을 700 길게 뽑는 일이 아닙니다.
+      <strong>그 관을 묻을 깊이가 나오느냐</strong>의 문제입니다. 착공 전에 확인할 것,
+      바닥이 올라가지 않게 하는 방법, 실제로 터지는 하자를 순서대로 정리했습니다.
+    </p>
+  </header>
+
+  <div class="verdict">
+    <div>
+      <b>결론 01</b>
+      <p>700 이동의 구배 낙차는 <em>7~14mm</em>. 낙차는 문제가 아닙니다. <em>관 외경 114mm</em>를 묻을 여유고가 관건입니다.</p>
+    </div>
+    <div>
+      <b>결론 02</b>
+      <p>까는 건 슬래브가 아니라 <em>슬래브 위 채움층</em>입니다. 철근이 보이면 그 지점이 한계선입니다.</p>
+    </div>
+    <div>
+      <b>결론 03</b>
+      <p>하자의 대부분은 <em>역구배</em>와 <em>접합부 누수</em>. 몰탈 덮기 전 만수시험, 방수 후 담수시험으로 다 걸러집니다.</p>
+    </div>
+  </div>
+
+  <!-- ============ A ============ -->
+  <section id="a">
+    <p class="eyebrow">A — 착공 전 확인</p>
+    <h2>층하배관이냐 층상배관이냐, 이것부터 확정</h2>
+    <p class="lede">이 구분에 따라 700 이동이 “쉬운 공사”가 되기도 하고 “건드리면 안 되는 공사”가 되기도 합니다.</p>
+
+    <div class="scroller">
+      <table>
+        <thead>
+          <tr><th>구분</th><th>층하배관</th><th>층상배관</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>주로</strong></td>
+            <td>2000년대 중반 이전 구축</td>
+            <td>이후 신축·리모델링 단지</td>
+          </tr>
+          <tr>
+            <td><strong>배관 위치</strong></td>
+            <td>슬래브를 관통해 <span class="no">아랫집 천장 속</span>에서 수평이동</td>
+            <td>우리집 바닥 채움층 안에서 전부 처리</td>
+          </tr>
+          <tr>
+            <td><strong>700 이동</strong></td>
+            <td>우리집 바닥에서 700 수평이동 후 <strong>기존 관통구</strong>로 낙하시키는 방식만 권장</td>
+            <td class="yes">자유도 높음. 여유고만 나오면 가능</td>
+          </tr>
+          <tr>
+            <td><strong>신규 코어</strong></td>
+            <td class="no">구조검토·아랫집 동의 없이는 금지</td>
+            <td>해당 없음</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note stop">
+      <span class="tag">STOP</span>
+      <p><strong>입상관(수직 주배관)은 공용부입니다.</strong> 세대 내 배관만 손대세요. PS(파이프샤프트) 안의 입상관을 잘라 옮기는 건 관리규약 위반이자 전 세대 영향 사고로 이어집니다.</p>
+    </div>
+
+    <h3>착공 전 실측 항목 — 숫자로 적어두세요</h3>
+    <ul class="plain">
+      <li><strong>다운슬래브 깊이</strong> — 화장실 타일면과 거실 마감면의 단차. 여유고 계산의 출발점입니다.</li>
+      <li><strong>기존 변기 배수구 중심 ~ 벽 마감면 거리</strong> — 국내 표준 <code>305mm</code>(12인치), 그 외 <code>200 / 250 / 400</code>이 있습니다.</li>
+      <li><strong>문틀 하부 여유, 문턱 높이</strong> — 바닥이 올라갈 때 제일 먼저 걸리는 곳.</li>
+      <li><strong>기존 유가 위치·트랩 깊이</strong> — 여기가 대개 여유고의 진짜 병목입니다.</li>
+      <li><strong>천장 점검구 열어 PS·입상관 위치 확인</strong> — 700 옮긴 관이 어디로 떨어질지 결정합니다.</li>
+    </ul>
+
+    <h3>서류와 합의</h3>
+    <ul class="plain">
+      <li>관리사무소 세대 내 배관공사 신고, 작업시간 협의.</li>
+      <li><strong>아랫집 사전 방문 + 천장 사진 촬영.</strong> 기존 누수 자국·크랙을 미리 기록해 두는 것이 분쟁에서 가장 강력한 방어입니다.</li>
+      <li>공사 전·중·후 사진(특히 만수시험, 담수시험 장면)을 남기세요.</li>
+    </ul>
+  </section>
+
+  <!-- ============ B ============ -->
+  <section id="b">
+    <p class="eyebrow">B — 여유고 계산</p>
+    <h2>700에 필요한 건 낙차가 아니라 두께</h2>
+    <p class="lede">구배부터 계산하고, 그 위에 관 외경과 몰탈 피복을 얹어 필요한 바닥 두께를 뽑습니다.</p>
+
+    <h3>구배 낙차</h3>
+    <ul class="plain">
+      <li>배수 구배 기준: 관경 <code>100mm</code> 이하는 <code>1/100</code> 이상. 실무 권장은 <code>1/50</code>.</li>
+      <li><code>700 × 1/50 = 14mm</code> · <code>700 × 1/100 = 7mm</code></li>
+      <li>즉 700 이동으로 생기는 낙차는 <strong>최대 14mm</strong>. 이 정도는 어디서든 만들 수 있습니다.</li>
+    </ul>
+
+    <h3>필요 여유고 — 슬래브 상단에서 타일 마감까지</h3>
+    <div class="scroller">
+      <table>
+        <thead>
+          <tr><th>항목</th><th>100A (변기 권장)</th><th>75A</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>관 하부 받침</td><td class="num">25mm</td><td class="num">25mm</td></tr>
+          <tr><td>구배 낙차 (700 × 1/50)</td><td class="num">14mm</td><td class="num">14mm</td></tr>
+          <tr><td>관 외경</td><td class="num">114mm</td><td class="num">89mm</td></tr>
+          <tr><td>관 상부 피복몰탈</td><td class="num">30mm 이상</td><td class="num">30mm 이상</td></tr>
+          <tr class="total"><td>배관 소요</td><td class="num">약 183mm</td><td class="num">약 158mm</td></tr>
+          <tr><td>방수층</td><td class="num">3~5mm</td><td class="num">3~5mm</td></tr>
+          <tr><td>타일 + 압착</td><td class="num">15~20mm</td><td class="num">15~20mm</td></tr>
+          <tr class="total"><td>총 필요 두께</td><td class="num">약 200~210mm</td><td class="num">약 175~185mm</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>
+      다운슬래브가 <code>200mm</code> 내외로 잡혀 있으면 100A로 무리 없이 들어갑니다.
+      다운슬래브가 얕거나 없으면 <strong>그 차이만큼 바닥이 올라갑니다</strong>. 착공 전에 이 계산서를 한 장 뽑아두면
+      “왜 문이 안 닫히냐”는 상황을 피할 수 있습니다.
+    </p>
+
+    <figure>
+      <div class="scroller">
+        <svg viewBox="0 0 820 372" role="img" aria-label="화장실 바닥 단면 상세도. 구조 슬래브 위에 채움몰탈, 그 안에 1/50 구배를 준 오수관 100A, 위로 방수층과 타일 마감이 올라간 구성. 이동거리 700에 낙차 14.">
+          <defs>
+            <pattern id="hatch" width="8" height="8" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+              <line x1="0" y1="0" x2="0" y2="8" stroke="var(--hatch)" stroke-width="2.5"/>
+            </pattern>
+            <marker id="ar" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+              <path d="M0.5,1.2 L8,4.5 L0.5,7.8" fill="none" stroke="var(--ink-2)" stroke-width="1.3"/>
+            </marker>
+            <marker id="arS" markerWidth="9" markerHeight="9" refX="1" refY="4.5" orient="auto">
+              <path d="M8.5,1.2 L1,4.5 L8.5,7.8" fill="none" stroke="var(--ink-2)" stroke-width="1.3"/>
+            </marker>
+            <marker id="arW" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+              <path d="M0.5,1.2 L8,4.5 L0.5,7.8" fill="none" stroke="var(--warn)" stroke-width="1.3"/>
+            </marker>
+          </defs>
+
+          <!-- 시트 헤더 -->
+          <text x="20" y="26" font-size="12.5" letter-spacing="1.5" fill="var(--ink-3)">SECTION — 화장실 바닥 구성</text>
+          <line x1="20" y1="38" x2="800" y2="38" stroke="var(--rule)" stroke-width="1"/>
+          <text x="20" y="58" font-size="11.5" fill="var(--ink-3)">단위 mm · 구배는 시각적으로 과장 표현</text>
+
+          <!-- 구조 슬래브 -->
+          <rect x="78" y="292" width="540" height="44" fill="url(#hatch)" stroke="var(--rule-2)" stroke-width="1.5"/>
+          <rect x="86" y="303" width="286" height="21" fill="var(--ground)"/>
+          <text x="92" y="318" font-size="12" fill="var(--ink-2)">구조 슬래브 — 철근 보이면 중지</text>
+
+          <!-- 채움 몰탈 -->
+          <rect x="78" y="160" width="540" height="132" fill="var(--surface-2)" stroke="var(--rule-2)" stroke-width="1.5"/>
+          <text x="90" y="178" font-size="11.5" fill="var(--ink-3)">채움 몰탈 (무수축)</text>
+
+          <!-- 오수관 · 구배 -->
+          <path d="M112,182 L588,202 L588,259 L112,239 Z" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+          <line x1="112" y1="210.5" x2="588" y2="230.5" stroke="var(--accent)" stroke-width="1" stroke-dasharray="7 5"/>
+          <rect x="236" y="210" width="228" height="21" fill="var(--accent-soft)"/>
+          <text x="350" y="225" text-anchor="middle" font-size="13" font-weight="700" fill="var(--accent)">PVC 100A · OD 114</text>
+
+          <!-- 방수층 -->
+          <rect x="78" y="152" width="540" height="8" fill="var(--accent)" opacity="0.45"/>
+          <!-- 타일 -->
+          <rect x="78" y="132" width="540" height="20" fill="var(--surface)" stroke="var(--rule-2)" stroke-width="1.5"/>
+          <line x1="213" y1="132" x2="213" y2="152" stroke="var(--rule-2)" stroke-width="1.5"/>
+          <line x1="348" y1="132" x2="348" y2="152" stroke="var(--rule-2)" stroke-width="1.5"/>
+          <line x1="483" y1="132" x2="483" y2="152" stroke="var(--rule-2)" stroke-width="1.5"/>
+
+          <!-- 우측 지시선 -->
+          <g font-size="11.5" fill="var(--ink-2)">
+            <path d="M600,142 L646,138 L662,138" fill="none" stroke="var(--rule-2)" stroke-width="1"/>
+            <text x="668" y="142">타일 + 압착 15~20</text>
+            <path d="M604,156 L646,160 L662,160" fill="none" stroke="var(--rule-2)" stroke-width="1"/>
+            <text x="668" y="164">방수 3~5</text>
+            <path d="M600,172 L646,182 L662,182" fill="none" stroke="var(--rule-2)" stroke-width="1"/>
+            <text x="668" y="186">관 상부 피복 30↑</text>
+            <path d="M600,276 L646,268 L662,268" fill="none" stroke="var(--rule-2)" stroke-width="1"/>
+            <text x="668" y="272">관 하부 받침 25</text>
+          </g>
+
+          <!-- 700 치수선 -->
+          <line x1="112" y1="96" x2="588" y2="96" stroke="var(--ink-2)" stroke-width="1.3" marker-start="url(#arS)" marker-end="url(#ar)"/>
+          <line x1="112" y1="88" x2="112" y2="176" stroke="var(--ink-3)" stroke-width="1" stroke-dasharray="4 4"/>
+          <line x1="588" y1="88" x2="588" y2="196" stroke="var(--ink-3)" stroke-width="1" stroke-dasharray="4 4"/>
+          <rect x="302" y="82" width="96" height="26" fill="var(--surface)"/>
+          <text x="350" y="99" text-anchor="middle" font-size="14.5" font-weight="700" fill="var(--ink)">700 이동</text>
+
+          <!-- 낙차 -->
+          <line x1="560" y1="182" x2="596" y2="182" stroke="var(--warn)" stroke-width="1" stroke-dasharray="3 3"/>
+          <line x1="602" y1="204" x2="602" y2="183" stroke="var(--warn)" stroke-width="1.3" marker-end="url(#arW)"/>
+          <rect x="330" y="266" width="252" height="21" fill="var(--surface-2)"/>
+          <text x="578" y="281" text-anchor="end" font-size="12.5" font-weight="700" fill="var(--warn)">낙차 14 — 구배 1/50</text>
+
+          <!-- 좌측 총 여유고 -->
+          <line x1="52" y1="132" x2="52" y2="292" stroke="var(--ink-2)" stroke-width="1.3" marker-start="url(#arS)" marker-end="url(#ar)"/>
+          <line x1="46" y1="132" x2="78" y2="132" stroke="var(--ink-3)" stroke-width="1"/>
+          <line x1="46" y1="292" x2="78" y2="292" stroke="var(--ink-3)" stroke-width="1"/>
+          <text x="38" y="212" text-anchor="middle" font-size="12" fill="var(--ink-2)" transform="rotate(-90 38 212)">필요 여유고 200~210</text>
+        </svg>
+      </div>
+      <figcaption>
+        슬래브를 파는 게 아니라, 슬래브 위 채움층 안에 관을 앉히는 그림입니다.
+        여유고가 이 두께를 못 만들면 그 차이가 그대로 바닥 상승분이 됩니다.
+      </figcaption>
+    </figure>
+  </section>
+
+  <!-- ============ C ============ -->
+  <section id="c">
+    <p class="eyebrow">C — 두께 관리</p>
+    <h2>바닥이 두꺼워지지 않게 하는 방법</h2>
+    <p class="lede">여유고가 부족할 때 쓰는 카드들. 위쪽일수록 효과가 크고 부작용이 적습니다.</p>
+
+    <div class="scroller">
+      <table>
+        <thead>
+          <tr><th>방법</th><th>절감</th><th>메모</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>벽배출(P트랩) 변기로 변경</strong></td>
+            <td class="num">바닥배관 삭제</td>
+            <td>가벽 <code>100~120mm</code> 안에서 처리. 여유고 문제가 통째로 사라집니다. 기종 한정·자재비 상승.</td>
+          </tr>
+          <tr>
+            <td><strong>저상형 / 사이드 배출 유가</strong></td>
+            <td class="num">50~60mm</td>
+            <td>일반 유가 트랩이 <code>100~130mm</code>로 진짜 병목입니다. 봉수 <code>50mm</code> 이상 확보되는 제품으로.</td>
+          </tr>
+          <tr>
+            <td><strong>90° 엘보 대신 45° 2개</strong></td>
+            <td class="num">10~20mm</td>
+            <td>높이도 벌고 유속도 유지됩니다. 막힘 예방 효과가 더 큽니다.</td>
+          </tr>
+          <tr>
+            <td><strong>경량기포 대신 무수축·경량몰탈 채움</strong></td>
+            <td class="num">두께 관리</td>
+            <td>경량기포는 최소 타설 두께 때문에 오히려 두꺼워지고, 물 먹으면 처집니다.</td>
+          </tr>
+          <tr>
+            <td><strong>관 받침을 몰탈 대신 전용 새들·받침블록</strong></td>
+            <td class="num">5~10mm</td>
+            <td>고정 성능은 오히려 좋아집니다.</td>
+          </tr>
+          <tr>
+            <td><strong>75A 축소</strong></td>
+            <td class="num">25mm</td>
+            <td class="no">최후 수단. 변기는 100A 원칙입니다.</td>
+          </tr>
+          <tr>
+            <td><strong>문짝 하부 절단 / 문턱 재시공</strong></td>
+            <td class="num">~20mm</td>
+            <td>마감 단계 조정용.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note care">
+      <span class="tag">주의</span>
+      <p><strong>어중간한 단차가 제일 나쁩니다.</strong> 결국 <code>10~15mm</code> 올라갈 것 같으면, 문턱을 새로 잡아 확실히 정리하는 편이 낫습니다. 애매한 턱은 발에 걸리고 물도 넘습니다.</p>
+    </div>
+  </section>
+
+  <!-- ============ D ============ -->
+  <section id="d">
+    <p class="eyebrow">D — 철거 한계선</p>
+    <h2>어디까지 까도 되나</h2>
+
+    <div class="scroller">
+      <table>
+        <thead><tr><th>층</th><th>처리</th></tr></thead>
+        <tbody>
+          <tr><td>타일 + 압착몰탈</td><td class="yes">철거</td></tr>
+          <tr><td>누름몰탈</td><td class="yes">철거</td></tr>
+          <tr><td>방수층</td><td class="yes">철거 (어차피 전면 재시공)</td></tr>
+          <tr><td>채움층 (경량기포·무근)</td><td class="yes">철거 — 여기가 배관이 들어갈 자리</td></tr>
+          <tr><td>구조 슬래브</td><td class="no">손대지 않음</td></tr>
+          <tr><td>슬래브 철근</td><td class="no">노출되면 즉시 중지</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note stop">
+      <span class="tag">STOP</span>
+      <p>구조검토 없는 <strong>신규 코어 드릴</strong>, <strong>철근 절단</strong>, <strong>슬래브 치핑</strong>은 하지 마세요. 되돌릴 수 없고, 사고가 나면 인테리어 하자가 아니라 구조 문제가 됩니다.</p>
+    </div>
+
+    <ul class="plain">
+      <li><strong>철근탐지기로 사전 스캔</strong> 후 커팅 라인을 먹매김하세요. 감으로 시작하면 반드시 한 번은 만납니다.</li>
+      <li>장비는 <strong>그라인더 커팅 + 핸드 브레이커(치젤)</strong>. 대형 브레이커·핸드락은 금물입니다. 아랫집 천장 마감 탈락과 크랙 클레임의 1순위 원인입니다.</li>
+      <li>철거 중 발생한 부스러기가 기존 관으로 들어가면 나중에 못 찾습니다. <strong>절단 즉시 임시 마개</strong>를 물리세요. 냄새 차단은 덤입니다.</li>
+    </ul>
+  </section>
+
+  <!-- ============ E ============ -->
+  <section id="e">
+    <p class="eyebrow">E — 자재</p>
+    <h2>자재 리스트</h2>
+    <p class="lede">700 구간 하나 옮기는 데 실제로 챙겨야 하는 목록입니다. 빠뜨리면 대개 소제구와 차음재입니다.</p>
+
+    <div class="scroller">
+      <table>
+        <thead>
+          <tr><th>구분</th><th>자재</th><th>규격</th><th>체크포인트</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>오수관</td><td>PVC-U 배수관</td><td class="num">100A</td><td>변기는 100A 원칙</td></tr>
+          <tr><td>이음</td><td>45° 엘보 · Y소켓 · 이경소켓</td><td class="num">100 / 100×75</td><td>90° 대신 45° 2개</td></tr>
+          <tr><td>접착</td><td>PVC 전용 프라이머 + 접착제</td><td>—</td><td>프라이머 생략이 누수 1순위. 동절기 저온용 별도</td></tr>
+          <tr><td>점검</td><td>소제구(청소구)</td><td class="num">100A</td><td><strong>이동 기점에 1개 필수</strong>. 없으면 나중에 뚫을 방법이 없습니다</td></tr>
+          <tr><td>고정</td><td>관 새들 · U밴드 · 앙카</td><td class="num">1m 이내 간격</td><td>몰탈 치기 전 고정 — 역구배 예방</td></tr>
+          <tr><td>차음</td><td>배관 차음시트(고무·EVA) 또는 흡음폼</td><td class="num">3~5mm</td><td>층상배관이면 사실상 필수</td></tr>
+          <tr><td>통기</td><td>통기밸브(AAV)</td><td class="num">50A</td><td>통기 부족으로 봉수가 빨릴 때</td></tr>
+          <tr><td>채움</td><td>무수축 몰탈 · 방수몰탈</td><td>—</td><td>경량기포 지양</td></tr>
+          <tr><td>방수</td><td>액체방수 2~3회 + 도막방수(우레탄·시멘트계)</td><td class="num">벽 300mm 이상 치켜올림</td><td>코너 보강테이프 병행</td></tr>
+          <tr><td>트랩</td><td>저상형 유가 / 사이드 배출 트랩</td><td class="num">봉수 50mm↑</td><td>여유고 절감 카드</td></tr>
+          <tr><td>변기</td><td>이중 고무 커넥터 또는 플랜지</td><td class="num">배수구 305mm</td><td>변기 기종을 먼저 확정</td></tr>
+          <tr><td>가설</td><td>배관 임시 마개, 보양재</td><td>—</td><td>공사 내내 물려두기</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note key">
+      <span class="tag">순서 주의</span>
+      <p><strong>변기 기종부터 정하고 배관 위치를 잡으세요.</strong> 배수구 중심 규격이 <code>305</code>인지 <code>200</code>인지 <code>400</code>인지에 따라 관 끝 위치가 달라집니다. 배관을 먼저 묻고 변기를 고르면 변기가 안 앉습니다.</p>
+    </div>
+  </section>
+
+  <!-- ============ F ============ -->
+  <section id="f">
+    <p class="eyebrow">F — 시공 순서</p>
+    <h2>10단계, 두 번의 홀드포인트</h2>
+    <p class="lede">덮기 전에 반드시 멈추고 확인하는 두 지점이 이 공사의 전부라고 봐도 됩니다.</p>
+
+    <ol class="steps">
+      <li><b>조사 · 실측 · 철근 스캔</b><span>다운슬래브 깊이, 변기 배수구 규격, 문틀 여유. 아랫집 천장 사진 촬영.</span></li>
+      <li><b>철거</b><span>타일 → 누름몰탈 → 방수층 → 채움층. 기존 배관 노출까지.</span></li>
+      <li><b>기존 배관 절단 + 임시 마개</b><span>절단 즉시 막습니다. 냄새와 이물 유입 차단.</span></li>
+      <li><b>먹매김 · 레벨 확정</b><span>시작단과 도착단 높이를 실로 띄워 구배를 먼저 확정하고 배관을 짭니다.</span></li>
+      <li><b>배관 조립</b><span>프라이머 → 접착제. 45° 2개로 방향 전환. 기점에 소제구 설치.</span></li>
+      <li class="hold"><b>만수시험</b><span>몰탈 덮기 전. 관을 막고 물을 채워 1~2시간, 아랫집 천장까지 직접 확인. 여기서 못 잡으면 타일 다 뜯습니다.</span></li>
+      <li><b>관 고정 + 차음재</b><span>새들로 1m 이내 고정. 차음시트 감기.</span></li>
+      <li><b>무수축 몰탈 채움</b><span>관 위 피복 30mm 이상. 바닥은 유가 방향으로 <code>1/100</code> 구배.</span></li>
+      <li class="hold"><b>방수 → 담수시험</b><span>액체방수 2~3회 + 도막방수, 양생 준수. 물 채워 24~48시간, 아랫집 확인 후 사진.</span></li>
+      <li><b>마감</b><span>타일 → 유가 → 변기 설치 → 실리콘. 변기는 하부 완전 충전 후 양생.</span></li>
+    </ol>
+
+    <p><strong>공기 참고:</strong> 철거 1일 / 배관 1일 / 몰탈 1일 / 방수·담수 2일 / 마감 1일 — <strong>총 4~6일</strong>. 담수 24~48시간을 공정표에서 빼면 반드시 사고가 납니다.</p>
+  </section>
+
+  <!-- ============ G ============ -->
+  <section id="g">
+    <p class="eyebrow">G — 하자</p>
+    <h2>실제로 터지는 것들</h2>
+    <p class="lede">“생각지 못한 하자”라고 하시는 것들이 대부분 이 표 안에 있습니다.</p>
+
+    <div class="scroller">
+      <table>
+        <thead>
+          <tr><th>하자</th><th>원인</th><th>예방</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>역구배 · 물 고임</strong></td><td>몰탈 치면서 관을 밟아 처짐</td><td>새들 고정 후 타설, 타설 직전 레벨 재확인</td></tr>
+          <tr><td><strong>아랫집 천장 누수</strong></td><td>접합부 접착 불량, 만수시험 생략</td><td>프라이머 필수, 만수 1~2시간</td></tr>
+          <tr><td><strong>관 막힘</strong></td><td>시공 중 몰탈·부스러기 유입</td><td>임시 마개 상시, 통수 전 다량 물흘림</td></tr>
+          <tr><td><strong>배수 소음 · 꿀렁 소리</strong></td><td>통기 부족, 차음 미시공</td><td>차음시트, 필요 시 통기밸브(AAV)</td></tr>
+          <tr><td><strong>냄새 역류</strong></td><td>봉수 파괴, 트랩 깊이 부족</td><td>봉수 50mm 이상. 이중트랩은 오히려 금물</td></tr>
+          <tr><td><strong>변기 흔들림 · 도기 균열</strong></td><td>하부 공극, 몰탈 미고결</td><td>하부 완전 충전, 양생 후 설치</td></tr>
+          <tr><td><strong>문이 안 닫힘</strong></td><td>바닥 상승분 미검토</td><td>착공 전 여유고 계산서</td></tr>
+          <tr><td><strong>타일 깨짐</strong></td><td>관 위 피복 30mm 미만</td><td>피복 확보, 관 상부 메쉬 보강</td></tr>
+          <tr><td><strong>나중에 뚫을 방법이 없음</strong></td><td>소제구 미설치</td><td>이동 기점에 소제구 1개</td></tr>
+          <tr><td><strong>잡배수 재시공</strong></td><td>오수만 옮기고 세면기·욕조 배수는 방치</td><td>50A 잡배수 라인도 같은 날 정리</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note key">
+      <span class="tag">한 줄 요약</span>
+      <p>만수시험 1~2시간과 담수시험 24~48시간, 이 이틀을 아끼려다 타일과 아랫집 천장을 다시 하게 됩니다. 공정표에 <strong>날짜로</strong> 박아두세요.</p>
+    </div>
+  </section>
+
+  <!-- ============ H ============ -->
+  <section id="h">
+    <p class="eyebrow">H — 카톡 회신용</p>
+    <h2>그대로 붙여넣어 보내실 답변</h2>
+
+    <div class="copy-head">
+      <p style="margin:0;color:var(--ink-2);font-size:14.5px;">아래 내용을 복사해 답글로 보내시면 됩니다.</p>
+      <button class="copy" id="copyBtn" type="button">복사하기</button>
+    </div>
+
+<pre class="kakao" id="kakaoText">700 이동은 충분히 하는 공사입니다. 다만 "700을 옮긴다"보다 "그 관을 묻을 깊이가 나오냐"가 핵심이에요.
+
+■ 먼저 확인하실 것
+1) 층하배관인지 층상배관인지. 구축 층하배관이면 우리집 바닥에서 700 수평이동 후 기존 슬래브 관통구로 떨어뜨리는 방식으로 푸셔야 합니다. 슬래브 새로 코어 뚫는 건 아랫집·구조 문제라 권하지 않습니다.
+2) 다운슬래브 깊이(화장실과 거실 마감 단차)
+3) 변기 배수구 중심 규격 — 보통 305mm, 200/250/400도 있음. 변기 기종 먼저 확정하고 배관 위치 잡으세요.
+
+■ 구배·두께 계산
+· 구배 1/50 기준 700 이동 = 낙차 14mm. 낙차는 문제 아닙니다.
+· 문제는 두께입니다. 100A 기준: 받침25 + 낙차14 + 외경114 + 피복30 = 약 183mm, 여기에 방수 5 + 타일 20 = 총 200~210mm 필요.
+· 다운슬래브 200 내외면 무난, 얕으면 그 차이만큼 바닥이 올라갑니다.
+
+■ 바닥 안 올라가게 하는 순서
+1. 벽배출(P트랩) 변기 — 바닥배관 자체가 없어짐
+2. 저상형/사이드 배출 유가 — 50~60mm 절감 (일반 유가 트랩이 진짜 병목입니다)
+3. 90도 엘보 대신 45도 2개 — 높이도 벌고 막힘도 줄어듬
+4. 경량기포 대신 무수축·경량몰탈
+5. 75A 축소는 최후 수단. 변기는 100A 원칙입니다.
+
+■ 철거 한계선
+타일 → 누름몰탈 → 방수층 → 채움층까지만 걷어냅니다. 실제로 배관은 슬래브를 파는 게 아니라 그 위 채움층에 앉히는 거예요.
+철근 보이면 즉시 중지. 철근 절단·구조검토 없는 코어·슬래브 치핑은 금지.
+철근탐지기 사전 스캔 후 그라인더 커팅 + 핸드 브레이커로. 대형 브레이커 쓰면 아랫집 천장 크랙 클레임 들어옵니다.
+
+■ 빠지기 쉬운 자재
+· 소제구(청소구) — 이동 기점에 1개 필수. 없으면 나중에 뚫을 방법이 없습니다.
+· 배관 차음시트 — 층상배관이면 사실상 필수
+· PVC 전용 프라이머 — 생략이 누수 1순위
+· 관 새들 — 1m 이내 고정. 몰탈 치다 관 밟혀 처지면 역구배 납니다.
+· 배관 임시 마개 — 절단 즉시 물리세요. 부스러기 들어가면 못 찾습니다.
+
+■ 반드시 지킬 두 번의 확인
+· 몰탈 덮기 전 만수시험 1~2시간 (아랫집 천장까지 직접 확인)
+· 방수 후 담수시험 24~48시간
+이 이틀 아끼려다 타일이랑 아랫집 천장 다시 합니다.
+
+■ 자주 나오는 하자
+역구배(관 처짐) / 접합부 누수 / 시공 중 몰탈 유입 막힘 / 배수 소음 / 봉수 파괴 냄새 / 변기 흔들림 / 바닥 올라가서 문 안 닫힘 / 소제구 없어서 관리 불가
+
+■ 마지막으로
+· 관리사무소 신고, 아랫집 사전 방문해서 천장 사진 미리 찍어두세요. 분쟁 생기면 이게 제일 셉니다.
+· 입상관(수직 주배관)은 공용부라 손대시면 안 됩니다.
+· 공기는 방수 양생·담수 포함 4~6일 잡으세요.
+
+※ 단지마다 슬래브 두께와 배관 방식이 달라서, 위 수치는 기준값입니다. 착공 전에 현장 실측값으로 여유고 계산서 한 장 꼭 뽑아보시길 권합니다.</pre>
+  </section>
+
+  <footer>
+    <div>화장실 오수배관 700mm 이동 — 시공 참고자료</div>
+    <div>수치는 실무 기준값입니다. 단지별 슬래브 두께·배관 방식·관리규약에 따라 달라지므로 현장 실측으로 확정하세요.</div>
+  </footer>
+
+</div>
+
+<script>
+  document.getElementById('copyBtn').addEventListener('click', async function () {
+    var btn = this;
+    var text = document.getElementById('kakaoText').innerText;
+    try {
+      await navigator.clipboard.writeText(text);
+      btn.textContent = '복사됨';
+    } catch (e) {
+      var r = document.createRange();
+      r.selectNodeContents(document.getElementById('kakaoText'));
+      var s = window.getSelection();
+      s.removeAllRanges();
+      s.addRange(r);
+      btn.textContent = '전체 선택됨';
+    }
+    setTimeout(function () { btn.textContent = '복사하기'; }, 2000);
+  });
+</script>
